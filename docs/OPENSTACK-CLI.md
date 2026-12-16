@@ -8,6 +8,18 @@ The OpenStack CLI talks to an existing cloud's APIs. This page first **reads** i
 
 ## 1. Check the client and authentication
 
+Activating a Python virtual environment makes the `openstack` program available; it does **not** by itself select a cloud or load credentials. If you see `Missing value auth-url required for auth plugin password`, authentication settings are missing from the current shell. Use the approved authentication method for your cloud before retrying.
+
+**Option A — an existing Kolla admin openrc:** On the deployment host, first confirm that the file is the trusted, current file for your cloud and uses the intended HTTPS endpoint and CA trust. If `/etc/kolla/admin-openrc.sh` is readable by your user and has been reviewed for this environment, run:
+
+```bash
+source /etc/kolla/admin-openrc.sh
+```
+
+This loads credentials into the **current shell**; it does not install the CLI or create a cloud resource. The file is a shell script, so source only a trusted file. Do not print, commit or share its contents, shell environment, passwords or tokens. The `kolla-admin` identity is privileged; use project-scoped least-privilege credentials for routine practice when available. Start a fresh shell if old `OS_CLOUD` or `OS_CLIENT_CONFIG_FILE` settings conflict; exit the session when finished to clear its shell credentials.
+
+**Option B — a configured `clouds.yaml`:** Use the protected file and named cloud created for your deployment. For this guide's clean-install workflow, [Step 10.1](FULL-INSTALLATION-GUIDE.md#101--prepare-the-openstack-client) documents how to configure `OS_CLOUD` and a private client file. Do not regenerate client credentials or rerun `post-deploy` just to start a new shell.
+
 ```bash
 openstack --version
 openstack token issue -c expires
