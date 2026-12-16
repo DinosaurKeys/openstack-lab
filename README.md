@@ -6,12 +6,23 @@
 
 [![Docs](https://img.shields.io/badge/docs-full%20installation-2563eb?style=for-the-badge)](docs/FULL-INSTALLATION-GUIDE.md)
 [![Ansible](https://img.shields.io/badge/deployment-Kolla--Ansible-111827?style=for-the-badge&logo=ansible)](https://docs.openstack.org/kolla-ansible/)
+[![CI](https://github.com/DinosaurKeys/openstack-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/DinosaurKeys/openstack-lab/actions/workflows/ci.yml)
 
 **Start with clean Ubuntu systems. Install the prerequisites, then build the cloud in order.**
 
 </div>
 
-This repository documents a from-scratch installation using Ubuntu Server 24.04 LTS and Kolla-Ansible. It is an operator-run procedure, not a one-command installer. Follow the [Full Installation Guide](docs/FULL-INSTALLATION-GUIDE.md) from Step 1; it deliberately assumes SSH and Ansible still need to be installed, even if they happen to exist on the current management VM.
+This repository documents a from-scratch installation using Ubuntu Server 24.04 LTS and Kolla-Ansible. It is an operator-run procedure, not a one-command installer. Follow the [Full Installation Guide](docs/FULL-INSTALLATION-GUIDE.md) from Step 1; it deliberately assumes SSH and Ansible still need to be installed, even if they happen to exist on the current management VM. This clean-install target is a **proposed three-node physical layout**, not a map or current health report of the separate VM-based lab on standalone Proxmox hosts. The exact public guide has not been verified as a complete fresh build; adapt and validate each step before use.
+
+## Learning path
+
+1. **Understand the design:** review the [architecture](docs/architecture.md) and resource/network boundaries below.
+2. **Build the cloud:** follow the [13-step installation guide](docs/FULL-INSTALLATION-GUIDE.md) in order on a new, isolated lab.
+3. **Explore OpenStack:** use the beginner-friendly [CLI walkthrough](docs/OPENSTACK-CLI.md) to understand images, flavors, networks, instances and floating IPs.
+4. **Learn infrastructure as code:** validate the [Terraform network example](terraform/network/main.tf) and read the [Terraform and CI/CD guide](docs/TERRAFORM-AND-CI.md).
+5. **Operate and recover:** review the [shutdown and recovery guide](docs/SHUTDOWN-AND-RECOVERY.md), scope changes carefully, and test recovery before relying on it.
+
+The GitHub Actions workflow checks code and documentation and delivers a guide artifact; it does **not** deploy or connect to a cloud. Passing CI does not prove a successful installation, failover or storage HA.
 
 ## Target lab
 
@@ -51,10 +62,14 @@ _Visual overview only. Follow the [Full Installation Guide](docs/FULL-INSTALLATI
 | `docs/architecture.md` | Target roles, network design, and service flow |
 | `docs/AUTOMATION-APPROACH.md` | Safe automation and troubleshooting conventions |
 | `docs/ANNEX-GITHUB-AUTH.md` | GitHub SSH authentication and safe push reminder |
+| `docs/OPENSTACK-CLI.md` | Beginner-friendly command-by-command CLI walkthrough |
+| `docs/TERRAFORM-AND-CI.md` | Terraform example, validation and CI/CD boundaries |
 | `diagrams/openstack-lab-architecture.svg` | Target topology diagram |
 | `diagrams/openstack-full-installation.svg` | Privacy-safe architecture and ordered installation overview |
 | `ansible/ansible.cfg` | Project Ansible defaults |
 | `ansible/playbooks/ensure-time-sync.yml` | Read-only host/time audit by default; optional configurable timezone and Chrony remediation |
+| `terraform/network/` | Educational OpenStack network configuration; validate without cloud access |
+| `.github/workflows/ci.yml` | Automated repository checks and downloadable guide artifact |
 
 ## Safety
 

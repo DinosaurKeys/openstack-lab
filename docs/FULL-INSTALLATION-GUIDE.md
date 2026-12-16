@@ -2,7 +2,9 @@
 
 This is the canonical, from-scratch installation procedure for the lab. It is not a pre-check or a “resume where the existing machines happen to be” guide. Assume the management VM and all three nodes are newly installed; install SSH and Ansible even if the tools are already present on another machine.
 
-Follow the numbered steps in order. The deployment method is Kolla-Ansible, installed in a Python virtual environment on a separate management VM. The pinned baseline is Ubuntu Server 24.04 LTS and Kolla-Ansible `stable/2026.2`; do not mix commands, container images, or constraints from another OpenStack series.
+> **Scope and verification:** This is a proposed clean-install design for three physical nodes. It is distinct from the existing VM-based lab on standalone Proxmox hosts. The exact public guide has not been verified end to end as a fresh build. Adapt and verify each step for your environment; passing repository CI does not establish a successful deployment or HA.
+
+Follow the numbered steps in order. The deployment method is Kolla-Ansible, installed in a Python virtual environment on a separate management VM. The baseline is Ubuntu Server 24.04 LTS and Kolla-Ansible `stable/2026.2`; the stable branch can move, so record the actual installed version or commit. Do not mix commands, container images, or constraints from another OpenStack series.
 
 [![OpenStack lab architecture and 13-step installation map](../diagrams/openstack-full-installation.svg)](../diagrams/openstack-full-installation.svg)
 
@@ -570,6 +572,8 @@ Completion: deployment and configuration validation finish successfully, and the
 
 ## Step 10 — Configure the OpenStack CLI and run a small cloud test
 
+For a beginner-friendly, command-by-command explanation of flavors, images, networks, instances and floating IPs, see the [OpenStack CLI walkthrough](OPENSTACK-CLI.md). The procedure below remains the canonical smoke test for this guide.
+
 ### 10.1 — Prepare the OpenStack client
 
 Run the Step 10 commands on the management VM as your normal user, in the Kolla virtual environment. For an already configured cloud, a new terminal only needs the following to resume CLI access; do **not** rerun post-deploy or overwrite an existing `clouds.yaml` just to open a new terminal:
@@ -915,6 +919,8 @@ Completion: the chosen backend and its failure limits are documented, the expect
 
 ## Step 12 — Add Terraform after the manual cloud test
 
+See the [Terraform and CI/CD guide](TERRAFORM-AND-CI.md) for a small network example that can be validated without cloud credentials or API access, and an explanation of what the automated checks do and do not prove.
+
 Install Terraform using [HashiCorp’s official installation instructions](https://developer.hashicorp.com/terraform/install). Use the OpenStack provider from the [Terraform Registry](https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest). Do not use Terraform until the manual network and instance test in Step 10 succeeds.
 
 Use an application credential with only the permissions required for a sandbox project. Keep the credential in a protected local `clouds.yaml` or secret manager, and configure the provider to use the named cloud rather than embedding a password in `.tf` files. Start with:
@@ -971,7 +977,7 @@ For the recurring operator procedure after installation, see [Shutdown, power-on
 
 - [ ] Ubuntu Server 24.04 LTS is installed on the management VM and all three nodes.
 - [ ] OpenSSH and key-based access were installed/configured from the clean baseline.
-- [ ] Kolla-Ansible and its Ansible dependencies run from the pinned virtual environment.
+- [ ] Kolla-Ansible and its Ansible dependencies run from the release-matched virtual environment, with the installed versions recorded.
 - [ ] All three nodes are in the `control`, `network`, and `compute` groups.
 - [ ] Hostnames, management addresses, provider NICs, and the reserved VIP match the written network plan.
 - [ ] Kolla bootstrap, prechecks, deploy, and configuration validation succeed.

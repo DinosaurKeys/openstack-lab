@@ -2,7 +2,14 @@
 evidence/*
 !evidence/.gitkeep
 
+# Python test output
+__pycache__/
+*.py[cod]
+
 # Secrets and generated credentials
+passwords.yml
+*-openrc.sh
+.env
 *.pem
 *.key
 *.crt
