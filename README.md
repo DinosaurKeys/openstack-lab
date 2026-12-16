@@ -2,7 +2,7 @@
 
 # OpenStack Lab
 
-### Full installation guide for a three-node OpenStack HA learning lab
+### Full installation guide for a three-node, HA-oriented OpenStack learning lab
 
 [![Docs](https://img.shields.io/badge/docs-full%20installation-2563eb?style=for-the-badge)](docs/FULL-INSTALLATION-GUIDE.md)
 [![Ansible](https://img.shields.io/badge/deployment-Kolla--Ansible-111827?style=for-the-badge&logo=ansible)](https://docs.openstack.org/kolla-ansible/)
@@ -49,7 +49,7 @@ _Visual overview only. Follow the [Full Installation Guide](docs/FULL-INSTALLATI
 
 - Replace each `NODE*_MGMT_IP` placeholder with a unique management address reserved outside DHCP.
 - The guide requires a reserved internal VIP; choose an unused address on the management subnet before deployment.
-- The baseline network design uses the management interface for host/API traffic and tunnels, and a separate provider interface for Neutron Layer-2 networking. The provider NIC must not have a configured provider-subnet address or default route; an automatic IPv6 link-local address may still appear. Without an upstream router, that provider network is isolated and does not provide Internet access or floating-IP reachability.
+- The baseline network design uses the management interface for host/API traffic and tunnels, and a separate provider interface for Neutron Layer-2 networking. The provider NIC must not have a configured provider-subnet address or default route; an automatic IPv6 link-local address may still appear. An isolated provider network has no Internet access; floating IPs may still be reachable from systems with a suitable path to that isolated network. Access beyond it requires appropriate routing and firewall rules.
 - If you want management, tunnel, and provider traffic on three separate physical networks, add a third NIC per node before following the network procedure.
 - Do not initialize or erase disks for Cinder until a dedicated device has been positively identified and the chosen storage backend and recovery plan are documented. Local LVM is not a replicated, highly available storage backend.
 - Never commit passwords, private keys, generated Kolla passwords, cloud credentials, Terraform state, or local evidence.
@@ -75,6 +75,7 @@ _Visual overview only. Follow the [Full Installation Guide](docs/FULL-INSTALLATI
 
 - Use local console or another recovery path before changing node networking.
 - Replace example interface names and network ranges with the values chosen during the installation; never guess a NIC, subnet, gateway, VIP, or disk.
+- The baseline does not enable API TLS; credentials and API traffic can be exposed. Use it only on a trusted isolated test network, and configure HTTPS and client CA trust before broader use; see [Step 7](docs/FULL-INSTALLATION-GUIDE.md#step-7--configure-kolla-globals-and-generated-passwords). Backend TLS is a separate boundary.
 - Keep Kolla-generated configuration and secrets under `/etc/kolla` with restrictive permissions; do not commit them.
 - Test HA only after a successful deployment, with no important workloads running and a documented recovery path.
 

@@ -1,6 +1,6 @@
 # Target installation architecture
 
-This page describes the target deployment built by the [Full Installation Guide](FULL-INSTALLATION-GUIDE.md). It is a design reference, not a second installation procedure.
+This page describes the proposed clean-install target in the [Full Installation Guide](FULL-INSTALLATION-GUIDE.md). It is a design reference, not a second installation procedure or a live map of the separate VM-based lab on standalone Proxmox hosts. The exact public guide has not been verified end to end as a fresh build.
 
 ## Target hosts and Kolla-Ansible roles
 
@@ -11,7 +11,7 @@ This page describes the target deployment built by the [Full Installation Guide]
 | Node 2 | `NODE2_MGMT_IP` | `control`, `network`, `compute` |
 | Node 3 | `NODE3_MGMT_IP` | `control`, `network`, `compute` |
 
-The three physical nodes are intentionally multi-role. Kolla-Ansible uses the three-node control group for the control plane and the network group for the HA API load-balancer/VIP path. Keep all three nodes in all three groups in the Kolla inventory.
+The three physical nodes are intentionally multi-role. The design assigns the control plane to the control group and the API load-balancer/VIP path to the network group. Keep all three nodes in all three groups in the Kolla inventory. This is HA-oriented placement, not proof of working failover; individual services and their failure paths must be configured and tested separately.
 
 ## High-level diagram
 
@@ -48,7 +48,7 @@ The baseline assumes two interfaces per physical node:
 1. Management interface: stable node address, SSH, Ansible, service/API traffic, and the default overlay tunnel path.
 2. Provider interface: connected to the shared lab switch, no configured provider-subnet address/default route, reserved for Neutron provider networking. An automatic IPv6 link-local address may appear.
 
-A provider network on an isolated switch is still isolated; it does not create Internet access or floating-IP reachability without an upstream router and an explicit address plan. If management, overlay tunnels, and provider traffic must be isolated from one another, use three physical interfaces per node and update the design before deployment.
+A provider network on an isolated switch does not itself provide Internet access. Floating IPs can be reachable from a system with a suitable path to that isolated network; reaching beyond it requires appropriate routing and firewall rules. Plan address allocation explicitly. If management, overlay tunnels, and provider traffic must be isolated from one another, use three physical interfaces per node and update the design before deployment.
 
 Reserve node addresses outside DHCP. Reserve a free management-subnet VIP for Kolla and record it in the local deployment plan. Do not copy an example or select an address without confirming it is unused.
 
@@ -77,3 +77,4 @@ Optional provider network requires the planned physical L2/uplink
 - Configure Kolla’s internal VIP on the management network and ensure the network group has all three nodes before deployment.
 - Cinder is an optional extension, not a prerequisite for the core cloud. Local LVM provides local block volumes, not replicated HA storage. Select a replicated/shared backend before claiming storage HA.
 - A working VIP or healthy process list alone does not prove end-to-end HA; test API access and a disposable workload through a planned, reversible procedure.
+- The baseline does not configure Neutron L3/DHCP agent HA. See the [release-matched Neutron documentation](https://docs.openstack.org/kolla-ansible/2026.2/reference/networking/neutron.html#l3-agent-high-availability); configure the appropriate backend and test failover before claiming it.

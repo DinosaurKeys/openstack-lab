@@ -381,7 +381,13 @@ Completion: each node appears in `control`, `network`, and `compute`; no upstrea
 
 Kolla-Ansible 2026.2 accepts any one active host time service from this list: `chrony`, `chronyd`, `ntp`, `ntpd`, or `systemd-timesyncd`. These are alternatives; you do not need to install all of them. On Ubuntu 24.04 LTS, `systemd-timesyncd` is normally enabled by default. Ubuntu changed the default to Chrony starting with 25.10. See [Ubuntu's time synchronization guide](https://ubuntu.com/server/docs/use-timedatectl-and-timesyncd/).
 
-On the management VM, use the existing checkout at `$HOME/fishbone` and activate the Kolla virtual environment. If that checkout is absent, clone the repository first (for example, `git clone git@github.com:DinosaurKeys/openstack-lab.git "$HOME/fishbone"`). The project playbook checks hostname resolution, timezone, clock synchronization, and active time services on the `control` nodes and the upstream inventory's `deployment` group (localhost). Audit mode is read-only:
+On the management VM, use the checkout at `$HOME/fishbone` and activate the Kolla virtual environment. `fishbone` is an example directory name, not a hostname. If that path is absent, the public repository can be cloned over HTTPS without configuring a GitHub SSH key:
+
+```bash
+git clone https://github.com/DinosaurKeys/openstack-lab.git "$HOME/fishbone"
+```
+
+The project playbook checks hostname resolution, timezone, clock synchronization, and active time services on the `control` nodes and the upstream inventory's `deployment` group (localhost). Audit mode is read-only:
 
 ```bash
 cd "$HOME/fishbone" && source "$HOME/.venvs/kolla-2026.2/bin/activate"
@@ -464,6 +470,10 @@ kolla_internal_vip_address: "REPLACE_WITH_RESERVED_MANAGEMENT_VIP"
 - `enable_neutron_provider_networks` enables Neutron provider networks.
 - `kolla_internal_vip_address` is the reserved shared management-network VIP.
 
+**API transport security:** These five settings do not enable TLS. Kolla's default is TLS disabled, so credentials and API traffic can be exposed on the network. Do not use this baseline beyond a trusted, isolated test network. Before deployment for any broader use, design and configure HTTPS and client CA trust using the [2026.2 Kolla TLS guide](https://docs.openstack.org/kolla-ansible/2026.2/admin/tls.html), including a certificate matching the actual VIP/DNS name. VIP TLS protects client-to-HAProxy traffic; backend TLS is a separate configuration. The separate VM lab's HTTPS record does not verify this clean-install path.
+
+**HA boundary:** These settings do not enable Neutron L3/DHCP agent HA. Review the [release-specific Neutron HA documentation](https://docs.openstack.org/kolla-ansible/2026.2/reference/networking/neutron.html#l3-agent-high-availability), select the right backend and configuration, and test failover before claiming network HA.
+
 Save with Ctrl+O, press Enter, then exit with Ctrl+X. Reopen the file if needed and check the five settings, spelling, indentation and the VIP. Confirm the `network` inventory group includes all three nodes. Do not paste passwords or other secrets into chat or Git.
 
 ### 7.3 — Generate service passwords
@@ -489,7 +499,7 @@ SSH authenticates your normal administrator account to a node. Installing packag
 
 For the password-prompt method, the same become password must work on all selected hosts, including `localhost` if the inventory targets it. Enter it only at Ansible's terminal prompt; never put it in a command, environment variable, inventory, repository, or chat. Anyone with become privileges can make root-level changes, so secure the administrator and SSH accounts.
 
-On R2D2, first test the existing passwordless sudo configuration on all intended nodes and the deployment host, without prompting:
+On the management VM, first test the existing passwordless sudo configuration on all intended nodes and the deployment host, without prompting:
 
 ```bash
 ANSIBLE_BECOME_ASK_PASS=false ansible -i /etc/kolla/multinode 'control:deployment' \
@@ -925,11 +935,11 @@ Install Terraform using [HashiCorp’s official installation instructions](https
 
 Use an application credential with only the permissions required for a sandbox project. Keep the credential in a protected local `clouds.yaml` or secret manager, and configure the provider to use the named cloud rather than embedding a password in `.tf` files. Start with:
 
-1. `terraform init` in a separate working directory.
-2. Write a minimal network/subnet plan for the sandbox project.
-3. Run `terraform fmt` and `terraform validate`.
-4. Review `terraform plan` before any `apply`.
-5. Verify the resulting OpenStack resources, then test `terraform destroy` only on the disposable resources.
+1. Review the provided [`terraform/network`](../terraform/network/main.tf) example in a separate checkout; it declares a provider and a new network, not a subnet.
+2. From that directory, run `terraform fmt -check`, `terraform init -backend=false -input=false -lockfile=readonly`, and `terraform validate`. Initialization downloads the provider; these checks do not contact the cloud.
+3. Before any plan, choose the correct project, credentials and protected state backend. After configuring the backend, initialize it explicitly using the [Terraform backend instructions](https://developer.hashicorp.com/terraform/language/backend); the earlier `-backend=false` validation did not configure it. Resources manually created in Step 10 are **not** automatically managed by Terraform; do not adopt, recreate or import them without a reviewed plan.
+4. Review `terraform plan` before any `apply`; both can interact with the real cloud and state.
+5. Verify any resulting resources. `terraform destroy` deletes resources tracked by the selected state; only consider it after confirming the state, disposable targets, backups and impact.
 
 Never commit `.terraform/`, `*.tfstate`, saved plans, application credentials, or secret-bearing `clouds.yaml` files.
 
